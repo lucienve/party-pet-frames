@@ -1,6 +1,10 @@
 ## Interface: 16001
 ## Title: Simple Party Pet Frames
 ## Notes: Clickable party pet health and power frames with red combat borders.
-## Version: 0.9.0
+## Author: LucienVE
+## Version: @project-version@
+## Category: Unit Frames
 ## SavedVariablesPerCharacter: SimplePartyPetFramesDB
+## X-Curse-Project-ID: 1906666
+
 SimplePartyPetFrames.lua
