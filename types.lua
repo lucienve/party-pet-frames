@@ -19,20 +19,20 @@
 ---| "PLAYER_REGEN_DISABLED"
 ---| "PLAYER_TARGET_CHANGED"
 
----@class PartyPetFramesPosition
+---@class SimplePartyPetFramesPosition
 ---@field x number
 ---@field y number
 
----@class PartyPetFramesSavedDB
----@field positions? table<integer, PartyPetFramesPosition>
+---@class SimplePartyPetFramesSavedDB
+---@field positions? table<integer, SimplePartyPetFramesPosition>
 
----@class PartyPetFramesActiveDB : PartyPetFramesSavedDB
----@field positions table<integer, PartyPetFramesPosition>
+---@class SimplePartyPetFramesActiveDB : SimplePartyPetFramesSavedDB
+---@field positions table<integer, SimplePartyPetFramesPosition>
 
 ---@class PartyAnchorFrame : Frame
 ---@field unit? string
 
----@class PartyPetFramesButton : Button, BackdropTemplate
+---@class SimplePartyPetFramesButton : Button, BackdropTemplate
 ---@field index integer
 ---@field pet string
 ---@field portrait Texture
@@ -49,11 +49,11 @@
 ---@field lastPortrait? string
 ---@field refreshPortrait? boolean
 
----@type PartyPetFramesSavedDB?
-PartyPetFramesDB = PartyPetFramesDB
+---@type SimplePartyPetFramesSavedDB?
+SimplePartyPetFramesDB = SimplePartyPetFramesDB
 
 ---@type string
-SLASH_PARTYPETFRAMES1 = SLASH_PARTYPETFRAMES1
+SLASH_SIMPLEPARTYPETFRAMES1 = SLASH_SIMPLEPARTYPETFRAMES1
 
 --- Blizzard global slash-command handler registry.
 ---@type table<string, fun(msg: string, editBox?: Frame)>

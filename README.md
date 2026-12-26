@@ -1,11 +1,11 @@
-# Party Pet Frames
+# Simple Party Pet Frames
 
-![Party Pet Frames logo](./assets/logo.png)
+![Simple Party Pet Frames logo](./assets/logo.png)
 
 Your party's furry, scaly, leafy, and demonic companions pull their weight
-too—they deserve a spot on your screen. **Party Pet Frames** adds compact,
-clickable frames for your party members' pets while leaving Blizzard's default
-UI untouched.
+too—they deserve a spot on your screen. **Simple Party Pet Frames** adds
+compact, clickable frames for your party members' pets while leaving Blizzard's
+default UI untouched.
 
 ## Features
 
@@ -32,29 +32,31 @@ UI untouched.
 
 ### CurseForge
 
-Search for **Party Pet Frames** in the CurseForge app and click **Install**.
+Search for **Simple Party Pet Frames** in the CurseForge app and click
+**Install**.
 
 ### Manual install
 
 1. Exit World of Warcraft.
-2. Extract the addon archive and place the `party-pet-frames` folder into
+2. Extract the addon archive and place the `simple-party-pet-frames` folder into
    `World of Warcraft/_forever_/Interface/AddOns/` (or your client's
    `Interface/AddOns/` folder).
 3. Make sure the addon's files sit directly inside
-   `Interface/AddOns/party-pet-frames`, not inside an extra nested subfolder.
-4. Launch World of Warcraft and enable **Party Pet Frames** on the character
-   selection screen.
+   `Interface/AddOns/simple-party-pet-frames`, not inside an extra nested
+   subfolder.
+4. Launch World of Warcraft and enable **Simple Party Pet Frames** on the
+   character selection screen.
 
 ## Slash commands
 
 Type these commands in game chat:
 
-| Command      | What it does                                              |
-| ------------ | --------------------------------------------------------- |
-| `/ppf move`  | Show four gold-bordered previews to drag (out of combat). |
-| `/ppf lock`  | Lock positions, hide previews, and click pets to target.  |
-| `/ppf reset` | Clear custom positions and restore automatic placement.   |
-| `/ppf`       | Print the list of available commands in chat.             |
+| Command       | What it does                                              |
+| ------------- | --------------------------------------------------------- |
+| `/sppf move`  | Show four gold-bordered previews to drag (out of combat). |
+| `/sppf lock`  | Lock positions, hide previews, and click pets to target.  |
+| `/sppf reset` | Clear custom positions and restore automatic placement.   |
+| `/sppf`       | Print the list of available commands in chat.             |
 
 Moving and resetting frames require being out of combat. If combat starts while
 frames are unlocked, move mode locks automatically so you can jump straight into
@@ -68,7 +70,7 @@ the fight.
   game settings.
 - **Overlapping pet frames:** If you have Blizzard's built-in party pet frames
   turned on, they may share the same spot beneath a teammate's portrait. Use
-  `/ppf move` to slide these frames somewhere roomy.
+  `/sppf move` to slide these frames somewhere roomy.
 - **Healing tip:** Left-click a pet frame to target it, then cast a
   party-compatible healing spell. A Hunter's _Mend Pet_ only heals your own pet,
   so teammate pets will need a heal that works on party targets.

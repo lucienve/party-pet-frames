@@ -1,15 +1,15 @@
--- Party Pet Frames: secure click-to-target; never replaces Blizzard unit frames.
+-- Simple Party Pet Frames: secure click-to-target; never replaces Blizzard unit frames.
 local addon = CreateFrame("Frame")
----@type PartyPetFramesButton[]
+---@type SimplePartyPetFramesButton[]
 local frames = {}
----@type PartyPetFramesActiveDB?
+---@type SimplePartyPetFramesActiveDB?
 local db
 local initialized = false
 local pendingInit = false
 local moving = false
 local pendingLock = false
 local elapsed = 0
-local PREFIX = "|cff85d7ffParty Pet Frames:|r "
+local PREFIX = "|cff85d7ffSimple Party Pet Frames:|r "
 ---@type string[]
 local PARTY_UNITS = { "party1", "party2", "party3", "party4" }
 ---@type string[]
@@ -108,7 +108,7 @@ local function getAnchor(i)
     local old = _G["PartyMemberFrame"..i]
     if old and old:IsShown() then return old end
 end
----@param f PartyPetFramesButton
+---@param f SimplePartyPetFramesButton
 ---@param i integer
 local function place(f, i)
     if not db or InCombatLockdown() or moving then return end
@@ -135,7 +135,7 @@ local function place(f, i)
 end
 -- Visibility is controlled by the game's secure macro conditional driver,
 -- not insecure Show/Hide calls while combat is locked down.
----@param f PartyPetFramesButton
+---@param f SimplePartyPetFramesButton
 local function configure(f)
     if InCombatLockdown() then return end
     local pet = f.pet
@@ -172,7 +172,7 @@ local function applyEdgeAlpha(edges, flag, forceVisible)
         if not ok then tex:SetAlpha(0) end
     end
 end
----@param f PartyPetFramesButton
+---@param f SimplePartyPetFramesButton
 ---@param pet string?
 local function combatEdge(f, pet)
     ---@type boolean?
@@ -219,7 +219,7 @@ local function setBar(bar, maximum, value)
     end
     return ok
 end
----@param f PartyPetFramesButton
+---@param f SimplePartyPetFramesButton
 local function updateFrame(f)
     if not db then return end
     local i = f.index
@@ -274,7 +274,7 @@ local function refresh()
         updateFrame(f)
     end
 end
----@param self PartyPetFramesButton
+---@param self SimplePartyPetFramesButton
 ---@param event PetUnitEvent
 local function onPetEvent(self, event)
     if not initialized then return end
@@ -296,10 +296,10 @@ local function onUpdate(_, dt)
     refresh()
 end
 ---@param i integer
----@return PartyPetFramesButton
+---@return SimplePartyPetFramesButton
 local function create(i)
-    local f = CreateFrame("Button", "PartyPetFramesFrame"..i, UIParent,
-        "SecureUnitButtonTemplate,BackdropTemplate") --[[@as PartyPetFramesButton]]
+    local f = CreateFrame("Button", "SimplePartyPetFramesFrame"..i, UIParent,
+        "SecureUnitButtonTemplate,BackdropTemplate") --[[@as SimplePartyPetFramesButton]]
     f.index = i
     f.pet = PET_UNITS[i]
     f:SetAttribute("unit", f.pet)
@@ -377,11 +377,11 @@ local function create(i)
     end
     f.selectionEdges = makeEdges(1, .94, .05, 6)
     f.combatEdges = makeEdges(1, .12, .12, 7)
-    ---@param self PartyPetFramesButton
+    ---@param self SimplePartyPetFramesButton
     f:SetScript("OnDragStart", function(self)
         if moving and not InCombatLockdown() then self.dragging = true; self:StartMoving() end
     end)
-    ---@param self PartyPetFramesButton
+    ---@param self SimplePartyPetFramesButton
     f:SetScript("OnDragStop", function(self)
         if not self.dragging or InCombatLockdown() then return end
         self.dragging = false
@@ -398,7 +398,7 @@ local function create(i)
         self.anchor = nil
         self.mode = "manual"
     end)
-    ---@param self PartyPetFramesButton
+    ---@param self SimplePartyPetFramesButton
     f:SetScript("OnHide", function(self)
         if self.dragging and not InCombatLockdown() then
             self.dragging = false
@@ -453,7 +453,7 @@ local function moveMode(on)
     end
     refresh()
     if on then
-        say("Drag the gold-bordered frames. Type /ppf lock when finished.")
+        say("Drag the gold-bordered frames. Type /sppf lock when finished.")
     else
         say("Frames locked. Left-click a pet to target it.")
     end
@@ -468,14 +468,14 @@ addon:RegisterEvent("PLAYER_TARGET_CHANGED")
 ---@param event AddonEvent
 addon:SetScript("OnEvent", function(_, event)
     if event == "PLAYER_LOGIN" then
-        local saved = PartyPetFramesDB or {}
+        local saved = SimplePartyPetFramesDB or {}
         saved.positions = saved.positions or {}
-        PartyPetFramesDB = saved
-        ---@cast saved PartyPetFramesActiveDB
+        SimplePartyPetFramesDB = saved
+        ---@cast saved SimplePartyPetFramesActiveDB
         db = saved
-        SLASH_PARTYPETFRAMES1 = "/ppf"
+        SLASH_SIMPLEPARTYPETFRAMES1 = "/sppf"
         ---@param msg string?
-        SlashCmdList.PARTYPETFRAMES = function(msg)
+        SlashCmdList.SIMPLEPARTYPETFRAMES = function(msg)
             msg = (msg or ""):lower():match("^%s*(.-)%s*$")
             if msg == "move" or msg == "lock" or msg == "reset" then
                 if not initialized then
@@ -495,7 +495,7 @@ addon:SetScript("OnEvent", function(_, event)
                 moveMode(false)
                 say("Default positions restored.")
             else
-                say("/ppf move | /ppf lock | /ppf reset")
+                say("/sppf move | /sppf lock | /sppf reset")
             end
         end
         initFrames()
