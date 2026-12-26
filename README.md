@@ -1,10 +1,9 @@
 # Party Pet Frames
 
 Your party's furry, scaly, leafy, and demonic companions pull their weight
-too—they deserve a spot on your screen. **Party Pet Frames** (`v0.9.0`, built
-for World of Warcraft: Forever 1.60.1 / Interface `16001`) adds compact,
-clickable unit frames for your party members' pets while leaving Blizzard's
-default UI untouched.
+too—they deserve a spot on your screen. **Party Pet Frames** adds
+compact, clickable unit frames for your party members' pets while leaving
+Blizzard's default UI untouched.
 
 ## Features
 
