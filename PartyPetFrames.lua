@@ -1,6 +1,8 @@
 -- Party Pet Frames: secure click-to-target; never replaces Blizzard unit frames.
 local addon = CreateFrame("Frame")
+---@type PartyPetFramesButton[]
 local frames = {}
+---@type PartyPetFramesActiveDB?
 local db
 local initialized = false
 local pendingInit = false
@@ -8,8 +10,11 @@ local moving = false
 local pendingLock = false
 local elapsed = 0
 local PREFIX = "|cff85d7ffParty Pet Frames:|r "
+---@type string[]
 local PARTY_UNITS = { "party1", "party2", "party3", "party4" }
+---@type string[]
 local PET_UNITS = { "partypet1", "partypet2", "partypet3", "partypet4" }
+---@type PetUnitEvent[]
 local PET_EVENTS = {
     "UNIT_HEALTH",
     "UNIT_MAXHEALTH",
@@ -20,13 +25,27 @@ local PET_EVENTS = {
     "UNIT_PORTRAIT_UPDATE",
     "UNIT_FLAGS",
 }
+---@param msg string
 local function say(msg) print(PREFIX .. msg) end
+---@param v any
+---@return boolean
 local function secret(v)
     return type(issecretvalue) == "function" and issecretvalue(v)
 end
+---@param v any
+---@return boolean
 local function publicTrue(v)
     return not secret(v) and not not v
 end
+---@param parent Frame
+---@param x number
+---@param y number
+---@param width number
+---@param height number
+---@param r number
+---@param g number
+---@param b number
+---@return StatusBar
 local function makeBar(parent, x, y, width, height, r, g, b)
     local bar = CreateFrame("StatusBar", nil, parent)
     bar:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
@@ -40,13 +59,21 @@ local function makeBar(parent, x, y, width, height, r, g, b)
     bg:SetColorTexture(.06, .08, .12, .95)
     return bar
 end
+---@param frame Frame?
+---@param unit string
+---@return boolean
 local function matchAnchor(frame, unit)
     if not frame or not frame.IsShown or not frame:IsShown() then return false end
+    ---@cast frame PartyAnchorFrame
     local u = frame.unit
     if secret(u) then return false end
     if not u and frame.GetAttribute then u = frame:GetAttribute("unit") end
     return not secret(u) and u == unit
 end
+---@param unit string
+---@param depth integer
+---@param ... Frame
+---@return Frame?
 local function scanChildren(unit, depth, ...)
     local count = select("#", ...)
     for idx = 1, count do
@@ -59,10 +86,13 @@ local function scanChildren(unit, depth, ...)
     end
 end
 -- Check known frame layouts, then examine immediate children for unit identity.
+---@param i integer
+---@return Frame?
 local function getAnchor(i)
     local unit = PARTY_UNITS[i]
     local party = PartyFrame
     if party then
+        ---@type PartyAnchorFrame?
         local direct = party["MemberFrame"..i] or party["PartyMemberFrame"..i]
         if matchAnchor(direct, unit) then return direct end
         if party.GetChildren then
@@ -74,14 +104,18 @@ local function getAnchor(i)
             if not secret(u) and (u == nil or u == unit) then return direct end
         end
     end
+    ---@type Frame?
     local old = _G["PartyMemberFrame"..i]
     if old and old:IsShown() then return old end
 end
+---@param f PartyPetFramesButton
+---@param i integer
 local function place(f, i)
-    if InCombatLockdown() or moving then return end
+    if not db or InCombatLockdown() or moving then return end
     local pos = db.positions[i]
     local anchor = (not pos and not IsInRaid() and publicTrue(UnitExists(PARTY_UNITS[i]))) and getAnchor(i) or nil
     local partySize = GetNumSubgroupMembers()
+    ---@type "manual" | "side" | "below" | "fallback"
     local mode = pos and "manual" or (anchor and (partySize > 1 and "side" or "below") or "fallback")
     if f.mode == mode and f.anchor == anchor then return end
     f:ClearAllPoints()
@@ -101,6 +135,7 @@ local function place(f, i)
 end
 -- Visibility is controlled by the game's secure macro conditional driver,
 -- not insecure Show/Hide calls while combat is locked down.
+---@param f PartyPetFramesButton
 local function configure(f)
     if InCombatLockdown() then return end
     local pet = f.pet
@@ -118,6 +153,9 @@ local function configure(f)
         f.visibilityCondition = condition
     end
 end
+---@param edges Texture[]
+---@param flag boolean?
+---@param forceVisible boolean
 local function applyEdgeAlpha(edges, flag, forceVisible)
     if forceVisible then
         for _, tex in ipairs(edges) do tex:SetAlpha(1) end
@@ -134,8 +172,12 @@ local function applyEdgeAlpha(edges, flag, forceVisible)
         if not ok then tex:SetAlpha(0) end
     end
 end
+---@param f PartyPetFramesButton
+---@param pet string?
 local function combatEdge(f, pet)
+    ---@type boolean?
     local combat = nil
+    ---@type boolean?
     local isTarget = nil
     if pet then
         local combatOk, combatVal = pcall(UnitAffectingCombat, pet)
@@ -151,10 +193,17 @@ local function combatEdge(f, pet)
         f:SetBackdropBorderColor(.66, .63, .53, 1)
     end
 end
+---@param bar StatusBar
+---@param maximum number
+---@param value number
 local function applyBarValues(bar, maximum, value)
     bar:SetMinMaxValues(0, maximum)
     bar:SetValue(value)
 end
+---@param bar StatusBar
+---@param maximum number
+---@param value number
+---@return boolean
 local function setBar(bar, maximum, value)
     -- Pass combat-restricted values directly to native status-bar widgets.
     -- Do not compare, calculate, stringify or use them to select targets.
@@ -170,6 +219,7 @@ local function setBar(bar, maximum, value)
     end
     return ok
 end
+---@param f PartyPetFramesButton
 local function updateFrame(f)
     if not db then return end
     local i = f.index
@@ -224,6 +274,8 @@ local function refresh()
         updateFrame(f)
     end
 end
+---@param self PartyPetFramesButton
+---@param event PetUnitEvent
 local function onPetEvent(self, event)
     if not initialized then return end
     if event == "UNIT_PORTRAIT_UPDATE" or event == "UNIT_PET" then
@@ -234,6 +286,8 @@ local function onPetEvent(self, event)
     end
     updateFrame(self)
 end
+---@param _ Frame
+---@param dt number
 local function onUpdate(_, dt)
     elapsed = elapsed + dt
     if elapsed < 0.20 then return end
@@ -241,9 +295,11 @@ local function onUpdate(_, dt)
     if not moving and (IsInRaid() or GetNumSubgroupMembers() == 0) then return end
     refresh()
 end
+---@param i integer
+---@return PartyPetFramesButton
 local function create(i)
     local f = CreateFrame("Button", "PartyPetFramesFrame"..i, UIParent,
-        "SecureUnitButtonTemplate,BackdropTemplate")
+        "SecureUnitButtonTemplate,BackdropTemplate") --[[@as PartyPetFramesButton]]
     f.index = i
     f.pet = PET_UNITS[i]
     f:SetAttribute("unit", f.pet)
@@ -287,8 +343,23 @@ local function create(i)
     f.healthText:SetText("")
     -- Matching, equally thick outline strips. Combat (layer 7) takes
     -- precedence over the bright yellow selection (layer 6).
+    ---@param red number
+    ---@param green number
+    ---@param blue number
+    ---@param layer integer
+    ---@return Texture[]
     local function makeEdges(red, green, blue, layer)
+        ---@type Texture[]
         local edges = {}
+        ---@param a FramePoint
+        ---@param b FramePoint
+        ---@param c number
+        ---@param d number
+        ---@param x FramePoint
+        ---@param y FramePoint
+        ---@param w number
+        ---@param h number
+        ---@return Texture
         local function edge(a, b, c, d, x, y, w, h)
             local tex = f:CreateTexture(nil, "OVERLAY", nil, layer)
             tex:SetColorTexture(red, green, blue, 1)
@@ -306,9 +377,11 @@ local function create(i)
     end
     f.selectionEdges = makeEdges(1, .94, .05, 6)
     f.combatEdges = makeEdges(1, .12, .12, 7)
+    ---@param self PartyPetFramesButton
     f:SetScript("OnDragStart", function(self)
         if moving and not InCombatLockdown() then self.dragging = true; self:StartMoving() end
     end)
+    ---@param self PartyPetFramesButton
     f:SetScript("OnDragStop", function(self)
         if not self.dragging or InCombatLockdown() then return end
         self.dragging = false
@@ -325,6 +398,7 @@ local function create(i)
         self.anchor = nil
         self.mode = "manual"
     end)
+    ---@param self PartyPetFramesButton
     f:SetScript("OnHide", function(self)
         if self.dragging and not InCombatLockdown() then
             self.dragging = false
@@ -357,6 +431,7 @@ local function initFrames()
     pendingInit = false
     refresh()
 end
+---@param on boolean
 local function moveMode(on)
     if InCombatLockdown() then say("Leave combat before moving frames."); return end
     if on then
@@ -389,12 +464,17 @@ addon:RegisterEvent("GROUP_ROSTER_UPDATE")
 addon:RegisterEvent("PLAYER_REGEN_ENABLED")
 addon:RegisterEvent("PLAYER_REGEN_DISABLED")
 addon:RegisterEvent("PLAYER_TARGET_CHANGED")
+---@param _ Frame
+---@param event AddonEvent
 addon:SetScript("OnEvent", function(_, event)
     if event == "PLAYER_LOGIN" then
-        PartyPetFramesDB = PartyPetFramesDB or {}
-        db = PartyPetFramesDB
-        db.positions = db.positions or {}
+        local saved = PartyPetFramesDB or {}
+        saved.positions = saved.positions or {}
+        PartyPetFramesDB = saved
+        ---@cast saved PartyPetFramesActiveDB
+        db = saved
         SLASH_PARTYPETFRAMES1 = "/ppf"
+        ---@param msg string?
         SlashCmdList.PARTYPETFRAMES = function(msg)
             msg = (msg or ""):lower():match("^%s*(.-)%s*$")
             if msg == "move" or msg == "lock" or msg == "reset" then
@@ -409,6 +489,7 @@ addon:SetScript("OnEvent", function(_, event)
                 moveMode(false)
             elseif msg == "reset" then
                 if InCombatLockdown() then say("Leave combat before resetting."); return end
+                if not db then return end
                 db.positions = {}
                 for _, f in ipairs(frames) do f.mode = nil; f.anchor = nil end
                 moveMode(false)

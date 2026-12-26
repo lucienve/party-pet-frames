@@ -1,0 +1,22 @@
+name: Typecheck
+
+on: [push, pull_request]
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup WoW Type Definitions
+        run: |
+          chmod +x ./scripts/setup_types.sh
+          ./scripts/setup_types.sh
+
+      - name: Run LuaLS Typecheck
+        uses: mrcjkb/lua-typecheck-action@v1
+        with:
+          checklevel: Warning
